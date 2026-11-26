@@ -39,12 +39,20 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL,ULONG fdwReason,LPVOID /*lpvReserved*/)
 
 __declspec( dllexport ) const TCHAR* LibDescription()
 {
+	#ifdef KHR_GAUSSIAN_SPLAT_ADDON
+	return _T("glTF 2.0 Gaussian Splat Importer (local add-on)");
+#else
 	return GetString(IDS_LIBDESCRIPTION);
+#endif
 }
 
 __declspec( dllexport ) int LibNumberClasses()
 {
+	#ifdef KHR_GAUSSIAN_SPLAT_ADDON
+	return 1;
+#else
 	return 2;
+#endif
 }
 
 __declspec( dllexport ) ClassDesc* LibClassDesc(int i)
@@ -52,7 +60,9 @@ __declspec( dllexport ) ClassDesc* LibClassDesc(int i)
 	switch(i)
 	{
 		case 0: return GetKHRglTFImporterDesc();
+		#ifndef KHR_GAUSSIAN_SPLAT_ADDON
 		case 1: return GetKHRglTFToolDesc();
+#endif
 		default: return 0;
 	}
 }

@@ -21,6 +21,22 @@ glTF 1.0 is not supported.
 * **Vertex Deformation**: Skin, Morph
 * **Custom Attributes**: Scene, Node, and Material data (stored in `extras`)
 
+### Gaussian splats
+
+Use **File > Import** to open a glTF 2.0 file containing the ratified `KHR_gaussian_splatting` ellipse kernel. In 3ds Max 2027.3 or later, each splat primitive imports as a native Gaussian Splat object. The importer reads the positions, quaternion orientations, anisotropic scales, opacity and spherical harmonics through degree 3 from uncompressed glTF accessors. The native color setting uses sRGB for display-referred sRGB splats and Raw for linear Rec.709 splats. It supports GLB, embedded base64 buffers and external BIN buffers.
+
+The object's **Source File** points to a generated PLY in the `.gltf-splats` directory next to the glTF file. For a read-only source location the importer uses `%LOCALAPPDATA%/Khronos/glTF-3ds-Max-Plugin/Splats`. Files are named by their SHA-256 digest, so matching content can be reused. Keep the PLY with the saved Max scene or collect it via Asset Tracking when moving the project. Reimport the glTF to pick up changes to its splat data.
+
+#### Side-by-side importer build
+
+For a separate importer with its own file filter, MAXScript class and options file, build the importer project with the following command in a Visual Studio 2022 x64 developer shell. Configure the Max SDK and third-party dependencies as described in the project README.
+
+```text
+msbuild KHRglTFImporter/KHRglTFImporter.vcxproj /p:Configuration=Release-Max2027 /p:Platform=x64 /p:GaussianSplatAddOn=true
+```
+
+Load the resulting `KHRGaussianSplatImporter_2027.dli` from Plug-in Manager, or use `loadDllsFromDir` in the MAXScript Listener. In the File Import dialog choose **glTF 2.0 with Gaussian Splats (KHRGaussianSplatImporter)**. After loading the DLI, scripted import can select the registered class by ID `#(0x76d4143d, 0xad05da49)` and pass it to `importFile` with the `using:` keyword.
+
 ### Importer Limitations
 
 - Only mesh vertex/normal can be morphed. 

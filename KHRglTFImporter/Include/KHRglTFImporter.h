@@ -72,12 +72,25 @@ extern BOOL IsLogOut(void);
 
 #define KHR_UV_MODE 1
 
-#define KHRglTFImporter_CLASS_ID	Class_ID(0x87a91a65, 0xa2560866)
+#ifdef KHR_GAUSSIAN_SPLAT_ADDON
+#define KHRglTFImporter_CLASS_ID Class_ID(0x76d4143d, 0xad05da49)
+#define KHRGLTFIMP_INTERFACE_ID Interface_ID(0x782d2c44, 0x61fcbb37)
+#define KHR_IMPORTER_NAME _T("KHRGaussianSplatImporter")
+#define KHR_INTERFACE_NAME _T("KHRGaussianSplatImp")
+#define KHR_IMPORTER_INI _T("KHRGaussianSplatImporter.ini")
+#define KHR_IMPORTER_DISPLAY_NAME KHR_IMPORTER_NAME
+#else
+#define KHRglTFImporter_CLASS_ID Class_ID(0x87a91a65, 0xa2560866)
+#define KHRGLTFIMP_INTERFACE_ID Interface_ID(0xc230161, 0x37060a2b)
+#define KHR_IMPORTER_NAME _T("KHRglTFImporter")
+#define KHR_INTERFACE_NAME _T("KHRglTFImp")
+#define KHR_IMPORTER_INI _T("KHRglTFImporter.ini")
+#define KHR_IMPORTER_DISPLAY_NAME GetString(IDS_CLASS_NAME)
+#endif
 #define KHRglTF2Importer_CLASS_ID	Class_ID(0x24081954, 0x30fd74c7)
 #define KHRglTFExporter_CLASS_ID	Class_ID(0x38586030, 0x1b315b3e)
 #define KHRglTF2Exporter_CLASS_ID	Class_ID(0x56337879, 0x5a732c12)
 
-#define KHRGLTFIMP_INTERFACE_ID		Interface_ID(0xc230161, 0x37060a2b)
 
 #define EDIT_NORMALS_CLASS_ID		Class_ID(0x4aa52ae3, 0x35ca1cde)
 
@@ -350,6 +363,9 @@ class glTFImporter_Core
 public:
 	int ImportPreProcess(const TCHAR* filename, BOOL suppressPrompts, int ver);
 	BOOL ImportScene(BOOL suppressPrompts);
+	bool PrepareGaussianSplats(std::string& error);
+	void AttachGaussianSplats(cgltf_mesh* mesh, INode* root, cgltf_primitive* primary);
+	std::map<const cgltf_primitive*, std::shared_ptr<SingleRefMaker>> m_GaussianSplats;
 
 	BOOL GetDataList(std::vector<float>& data, cgltf_accessor *acc);
 	void SetSparseData(std::vector<float>& retVal, cgltf_accessor *acc);

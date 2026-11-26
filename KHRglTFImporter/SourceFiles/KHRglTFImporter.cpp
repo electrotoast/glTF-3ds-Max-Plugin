@@ -237,15 +237,15 @@ class KHRglTFImporterClassDesc : public ClassDesc2
 public:
 	virtual int           IsPublic() override                       { return TRUE; }
 	virtual void*         Create(BOOL /*loading = FALSE*/) override { return new KHRglTFImporter(); }
-	virtual const TCHAR * ClassName() override                      { return GetString(IDS_CLASS_NAME); }
+	virtual const TCHAR * ClassName() override                      { return KHR_IMPORTER_DISPLAY_NAME; }
 	virtual SClass_ID     SuperClassID() override                   { return SCENE_IMPORT_CLASS_ID; }
 	virtual Class_ID      ClassID() override                        { return KHRglTFImporter_CLASS_ID; }
 	virtual const TCHAR*  Category() override                       { return GetString(IDS_CATEGORY); }
 
-	virtual const TCHAR*  InternalName() override                   { return _T("KHRglTFImporter"); } // Returns fixed parsable name (scripter-visible name)
+	virtual const TCHAR*  InternalName() override                   { return KHR_IMPORTER_NAME; } // Returns fixed parsable name (scripter-visible name)
 	virtual HINSTANCE     HInstance() override                      { return hInstance; } // Returns owning module handle
 #if MAX_RELEASE>=24000
-	const wchar_t *ClassDesc::NonLocalizedClassName(void) { return GetString(IDS_CLASS_NAME); }
+	const wchar_t *ClassDesc::NonLocalizedClassName(void) { return KHR_IMPORTER_DISPLAY_NAME; }
 #endif
 };
 ClassDesc2* GetKHRglTFImporterDesc()
@@ -297,7 +297,7 @@ public:
 	}
 	void SetDebugModeFn(int i) {
 		TSTR profle;
-		profle.printf(_T("%s\\%s"), GetCOREInterface()->GetDir(APP_PLUGCFG_DIR), _T("KHRglTFImporter.ini"));
+		profle.printf(_T("%s\\%s"), GetCOREInterface()->GetDir(APP_PLUGCFG_DIR), KHR_IMPORTER_INI);
 		if(i)
 			MaxSDK::Util::WritePrivateProfileString(_T("ImpSettings"), _T("DebugMode"), _T("1"), profle);
 		else
@@ -319,7 +319,7 @@ public:
 		return theImporterCore.RemoveInteractivityAttr(pRef);
 	}
 };
-static KHRglTFImpExtentActionsIMP KHRglTFImpExtentActionsFP(KHRGLTFIMP_INTERFACE_ID, _T("KHRglTFImp"), 0, GetKHRglTFImporterDesc(), 0,
+static KHRglTFImpExtentActionsIMP KHRglTFImpExtentActionsFP(KHRGLTFIMP_INTERFACE_ID, KHR_INTERFACE_NAME, 0, GetKHRglTFImporterDesc(), 0,
 	fnIdGetCurrentAnimFn,		_T("GetCurrentAnim"),		0, TYPE_FPVALUE_BV, 0, 0,
 	fnIdGetImportGeomArrayFn,	_T("GetImportGeomArray"),	0, TYPE_FPVALUE_BV, 0, 0,
 	fnIdSetDebugModeFn,			_T("SetDebugMode"),			0, TYPE_VOID,		0, 1, _T("param"), 0, TYPE_INT,
@@ -638,7 +638,11 @@ const TCHAR *KHRglTFImporter::LongDesc()
 	
 const TCHAR *KHRglTFImporter::ShortDesc() 
 {			
+	#ifdef KHR_GAUSSIAN_SPLAT_ADDON
+	return _T("glTF 2.0 with Gaussian Splats (KHRGaussianSplatImporter)");
+#else
 	return _T("glTF 2.0 (KHRglTFImporter)");
+#endif
 }
 
 const TCHAR *KHRglTFImporter::AuthorName()
@@ -703,7 +707,11 @@ const TCHAR *KHRglTF2Importer::LongDesc()
 
 const TCHAR *KHRglTF2Importer::ShortDesc()
 {
+	#ifdef KHR_GAUSSIAN_SPLAT_ADDON
+	return _T("glTF 2.0 with Gaussian Splats (KHRGaussianSplatImporter)");
+#else
 	return _T("glTF 2.0 (KHRglTFImporter)");
+#endif
 }
 
 const TCHAR *KHRglTF2Importer::AuthorName()
@@ -775,7 +783,7 @@ int glTFImporter_Core::ImportPreProcess(const TCHAR* filename, BOOL suppressProm
 
 
 	TSTR profle;
-	profle.printf(_T("%s\\%s"), GetCOREInterface()->GetDir(APP_PLUGCFG_DIR), _T("KHRglTFImporter.ini"));
+	profle.printf(_T("%s\\%s"), GetCOREInterface()->GetDir(APP_PLUGCFG_DIR), KHR_IMPORTER_INI);
 
 	HH_DebugMode = MaxSDK::Util::GetPrivateProfileInt(_T("ImpSettings"), _T("DebugMode"), 0, profle);
 
@@ -1034,6 +1042,18 @@ BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 		}
 	}
 
+
+	m_GaussianSplats.clear();
+	std::string splatError;
+	if (!PrepareGaussianSplats(splatError)) {
+		m_GaussianSplats.clear();
+		cgltf_free(m_glTF_data);
+		m_glTF_data = nullptr;
+		auto message = _T("KHR_gaussian_splatting: ") + StringToWString(splatError.c_str());
+		mprintf(_T("%s\n"), message.c_str());
+		if (!suppressPrompts) MessageBox(GetCOREInterface()->GetMAXHWnd(), message.c_str(), _T("glTF Import"), MB_OK | MB_ICONERROR);
+		return FALSE;
+	}
 
 	m_NodeMap.clear();
 	m_MeshNodeMap.clear();
@@ -1324,6 +1344,7 @@ BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 		if(m_LastTime > m_StartTime)GetCOREInterface()->SetAnimRange(Interval(m_StartTime, m_LastTime));
 	}
 
+	m_GaussianSplats.clear();
 	cgltf_free(m_glTF_data);
 
 	CloseProgreessDlg();

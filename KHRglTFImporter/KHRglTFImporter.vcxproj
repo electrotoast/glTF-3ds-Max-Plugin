@@ -64,6 +64,8 @@
   <PropertyGroup>
     <TargetName>$(ProjectName)_$(MaxSDKRelease)</TargetName>
     <TargetExt>.dli</TargetExt>
+    <TargetName Condition="'$(GaussianSplatAddOn)'=='true'">KHRGaussianSplatImporter_$(MaxSDKRelease)</TargetName>
+    <IntDir Condition="'$(GaussianSplatAddOn)'=='true'">$(ProjectDir)build\$(Configuration)-SplatAddOn\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="$(Configuration.Contains('Hybrid')) OR $(Configuration.Contains('Debug'))">
     <Midl>
@@ -170,6 +172,11 @@
       <Command>echo F | xcopy /Y /Q "$(TargetPath)" "$(MSBuildProjectDirectory)\..\Packages\3ds Max $(MaxSDKRelease)\Plugins\$(TargetFileName)"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(GaussianSplatAddOn)'=='true'">
+    <ClCompile>
+      <PreprocessorDefinitions>KHR_GAUSSIAN_SPLAT_ADDON;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="SourceFiles\Animation.cpp" />
     <ClCompile Include="SourceFiles\ArnoldMaterial.cpp" />
@@ -181,9 +188,10 @@
     <ClCompile Include="SourceFiles\glTFMaterial.cpp" />
     <ClCompile Include="SourceFiles\gltfx_reference.cpp" />
     <ClCompile Include="SourceFiles\KHRglTFImporter.cpp" />
-    <ClCompile Include="SourceFiles\KHRglTFTool.cpp" />
+    <ClCompile Include="SourceFiles\KHRglTFTool.cpp" Condition="'$(GaussianSplatAddOn)'!='true'" />
     <ClCompile Include="SourceFiles\KHR_animation_pointer.cpp" />
     <ClCompile Include="SourceFiles\KHR_collision_shapes.cpp" />
+    <ClCompile Include="SourceFiles\KHR_gaussian_splatting.cpp" />
     <ClCompile Include="SourceFiles\KTX2Reader.cpp" />
     <ClCompile Include="SourceFiles\Materials.cpp" />
     <ClCompile Include="SourceFiles\MimeTypes.cpp" />
