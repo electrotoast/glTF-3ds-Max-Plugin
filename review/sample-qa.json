@@ -1,0 +1,64 @@
+{
+  "asset": "OLenoExhibitHall",
+  "license": "CC-BY-NC-4.0",
+  "creator": "Chip Weatherman",
+  "sampleCommit": "060e1cac426a77e1c4a168639bfcefbbdd11fe07",
+  "baseCommit": "e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea",
+  "glbBytes": 47203952,
+  "glbSha256": "b2b7e22ab34d1925ad21f56e720f03482744e9872f0a71fddbc32a2b76a65898",
+  "sharedPayloadBytes": 47200000,
+  "sharedPayloadSha256": "3fbfb83829c59285da9924290aafb7da3b8c0f8f7da554265b37053bdbe21894",
+  "equivalentDocumentsAndPayload": true,
+  "originalSplats": 9000000,
+  "checkedSplats": 200000,
+  "allRetainedCentersBitExact": true,
+  "rgbHarmonicVectorsBitExact": 3200000,
+  "maximumConversionError": {
+    "worstQuaternionAbsoluteError": 2.980231461613414e-08,
+    "worstLinearScaleRelativeError": 1.9488556235458532e-07,
+    "worstOpacityAbsoluteError": 1.3408820720428594e-07
+  },
+  "viewer": "Khronos glTF Sample Viewer (local build), camera Hall interior",
+  "screenshots": {
+    "screenshot.jpg": {
+      "width": 320,
+      "height": 245,
+      "sha256": "a2b46d7c3202e80edb1ae2cdd1ca8c6447dd0225d4fd4cf9b781fd3b8ba0a0c6"
+    },
+    "screenshot_large.jpg": {
+      "width": 1096,
+      "height": 840,
+      "sha256": "7730e588398c2c3e509395002f784135d5d11c1746645eb3adc2b234daee3836"
+    }
+  },
+  "hostImport": {
+    "host": "3ds Max 2027.3",
+    "importer": "prototype glTF importer with KHR_gaussian_splatting support",
+    "importedPoints": 200000,
+    "reopenedPoints": 200000,
+    "embeddedCameraImported": true
+  },
+  "stockValidator": {
+    "version": "2.0.0-dev.3.10",
+    "variants": {
+      "OLenoExhibitHall.glb": {
+        "errors": 19,
+        "warnings": 0,
+        "information": 1,
+        "byCode": {
+          "MESH_PRIMITIVE_INVALID_ATTRIBUTE": 19,
+          "UNSUPPORTED_EXTENSION": 1
+        }
+      },
+      "OLenoExhibitHall.gltf": {
+        "errors": 19,
+        "warnings": 0,
+        "information": 1,
+        "byCode": {
+          "MESH_PRIMITIVE_INVALID_ATTRIBUTE": 19,
+          "UNSUPPORTED_EXTENSION": 1
+        }
+      }
+    }
+  }
+}

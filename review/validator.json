@@ -1,0 +1,222 @@
+[
+  {
+    "file": "OLenoExhibitHall.glb",
+    "version": "2.0.0-dev.3.10",
+    "errors": 19,
+    "warnings": 0,
+    "info": 1,
+    "all_errors_are_ratified_extension_semantic_names": true,
+    "messages": [
+      {
+        "code": "UNSUPPORTED_EXTENSION",
+        "pointer": "/extensionsUsed/0",
+        "severity": 2
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:ROTATION",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SCALE",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:OPACITY",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_0_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_3",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_4",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_3",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_4",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_5",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_6",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "file": "OLenoExhibitHall.gltf",
+    "version": "2.0.0-dev.3.10",
+    "errors": 19,
+    "warnings": 0,
+    "info": 1,
+    "all_errors_are_ratified_extension_semantic_names": true,
+    "messages": [
+      {
+        "code": "UNSUPPORTED_EXTENSION",
+        "pointer": "/extensionsUsed/0",
+        "severity": 2
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:ROTATION",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SCALE",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:OPACITY",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_0_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_1_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_3",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_2_COEF_4",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_0",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_1",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_2",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_3",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_4",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_5",
+        "severity": 0
+      },
+      {
+        "code": "MESH_PRIMITIVE_INVALID_ATTRIBUTE",
+        "pointer": "/meshes/0/primitives/0/attributes/KHR_gaussian_splatting:SH_DEGREE_3_COEF_6",
+        "severity": 0
+      }
+    ]
+  }
+]

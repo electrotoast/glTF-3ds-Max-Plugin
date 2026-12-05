@@ -1,0 +1,53 @@
+{
+  "importerCommit": "315b49a59a5e60c128a4f2f649599be83a1a77d6",
+  "host": "3ds Max 2027.3",
+  "dllSha256": "efd67df44a9cef72b847a69a935c87d9ad125ff155515b2b288863dbdc10f109",
+  "importerClassId": [
+    "0x87a91a65",
+    "0xa2560866"
+  ],
+  "syntheticInputs": {
+    "splat.glb": {
+      "imported": true,
+      "nodes": 1,
+      "splats": 1
+    },
+    "external.gltf": {
+      "imported": true,
+      "nodes": 1,
+      "splats": 1
+    },
+    "mixed.gltf": {
+      "imported": true,
+      "nodes": 4,
+      "splats": 2
+    },
+    "invalid.gltf": {
+      "imported": false,
+      "nodes": 0,
+      "splats": 0
+    }
+  },
+  "syntheticSplatsAfterReopen": 4,
+  "campgroundCapture": {
+    "source": "OLenoExhibitHall.glb",
+    "source_sha256": "b2b7e22ab34d1925ad21f56e720f03482744e9872f0a71fddbc32a2b76a65898",
+    "seconds": 0.7689236000878736,
+    "nodes": [
+      {
+        "name": "Exhibit hall",
+        "class": "GaussianSplat"
+      },
+      {
+        "name": "Camera001",
+        "class": "Freecamera"
+      }
+    ],
+    "imported_points": 200000,
+    "reopened_points": 200000,
+    "cameras": [
+      "Camera001"
+    ],
+    "passed": true
+  }
+}
