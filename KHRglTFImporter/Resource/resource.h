@@ -112,6 +112,12 @@
 #define IDC_ANIM_PROGRESS               1143
 #define IDC_SKIN_PROGRESS               1144
 #define IDC_MORPH_PROGRESS              1145
+#define IDC_SPLAT_GROUP                 1146
+#define IDC_SPLAT_COORDINATES           1147
+#define IDC_SPLAT_COLOR_LABEL           1148
+#define IDC_SPLAT_COLOR                 1149
+#define IDC_SPLAT_TRAINING_AA           1150
+#define IDC_SPLAT_UNITS                 1151
 
 // Next default values for new objects
 // 
@@ -119,7 +125,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        113
 #define _APS_NEXT_COMMAND_VALUE         40001
-#define _APS_NEXT_CONTROL_VALUE         1076
+#define _APS_NEXT_CONTROL_VALUE         1152
 #define _APS_NEXT_SYMED_VALUE           101
 #endif
 #endif

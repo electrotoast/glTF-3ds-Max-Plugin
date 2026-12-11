@@ -78,6 +78,9 @@ def write_fixtures(folder):
     doc['buffers'][0]['uri'] = 'splat.bin'
     (folder/'splat.bin').write_bytes(raw)
     (folder/'external.gltf').write_text(json.dumps(doc), encoding='utf-8')
+    linear = copy.deepcopy(doc)
+    linear['meshes'][0]['primitives'][0]['extensions'][EXT]['colorSpace'] = 'lin_rec709_display'
+    (folder/'linear.gltf').write_text(json.dumps(linear), encoding='utf-8')
     mixed = copy.deepcopy(doc)
     mixed['meshes'][0]['primitives'].append(dict(mode=4, attributes={'POSITION': position}))
     mixed['nodes'].append(dict(name='Translated instance', mesh=0, translation=[4, 5, 6]))
@@ -134,7 +137,19 @@ def run(dli, work):
         finally:
             rt.delete(probe)
 
-    def check_splat(node):
+    unit = str(rt.units.SystemType).lower().lstrip('#')
+    unit_ids = {'inches': 0, 'feet': 1, 'miles': 2, 'millimeters': 3,
+                'centimeters': 4, 'meters': 5, 'kilometers': 6}
+    max_export_units = {'inches': 'Inches', 'feet': 'Feet', 'centimeters': 'Centimeters', 'meters': 'Meters'}
+    unit_comment = (f'comment Units: {max_export_units[unit]}' if unit in max_export_units
+                    else f'comment KHRglTFImporter.lengthUnit={unit}')
+
+    def check_splat(node, color_space):
+        settings = (int(node.preSet), int(node.upAxis), int(node.units), int(node.splatsRGBSpace))
+        # The loader preserves the primitive's local XYZ. The node supplies its scene transform.
+        expected_settings = (1, 2, unit_ids[unit], 3 if color_space == 'lin_rec709_display' else 1)
+        if settings != expected_settings:
+            raise AssertionError(f'Expected native settings {expected_settings}, got {settings}')
         data = read_points(node)
         # Point indices [2,0,2], channel-major layout in the native Gaussian.
         expected = [3, .8, .2, .8, .21, .01, .21, .352, .152, .352]
@@ -142,20 +157,31 @@ def run(dli, work):
                                                  for x, y in zip(data, expected)):
             raise AssertionError(f'Unexpected native count, opacity or SH: {data}')
         source = Path(str(node.sourceFile)).resolve(strict=True)
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        contents = source.read_bytes()
+        digest = hashlib.sha256(contents).hexdigest()
         if source.stem != digest:
             raise AssertionError(f'Incorrect asset hash: {source}')
+        header, payload = contents.split(b'end_header\n', 1)
+        comments = {line for line in header.decode('ascii').splitlines() if line.startswith('comment ')}
+        expected_comments = {unit_comment, 'comment KHRglTFImporter.coordinateSpace=glTF-primitive-local',
+                             'comment KHRglTFImporter.gltfSceneUpAxis=+Y',
+                             f'comment KHRglTFImporter.colorSpace={color_space}',
+                             'comment KHRglTFImporter.trainingAntialiasing=unknown'}
+        if comments != expected_comments or len(payload) != 3 * 59 * 4:
+            raise AssertionError(f'Unexpected cache metadata or payload size: {comments}, {len(payload)} bytes')
         return source
 
     report = dict(dll=str(dli), importer=str(importer), version=str(rt.maxVersion()), cases={})
     files = set()
+    linear_file = None
     images = folder/'images'
     images.mkdir()
     image_dir = rt.Name('image')
     previous_images = rt.getDir(image_dir)
     try:
         rt.setDir(image_dir, str(images))
-        for name, count in [('splat.glb', 1), ('external.gltf', 1), ('mixed.gltf', 2), ('invalid.gltf', 0)]:
+        for name, count in [('splat.glb', 1), ('external.gltf', 1), ('mixed.gltf', 2),
+                            ('linear.gltf', 1), ('invalid.gltf', 0)]:
             before = {n.handle for n in rt.objects}
             ok = bool(rt.importFile(str(folder/name), rt.Name('noPrompt'), using=importer))
             new = [n for n in rt.objects if n.handle not in before]
@@ -168,17 +194,27 @@ def run(dli, work):
                         or rt.distance(parents[0].pos, parents[1].pos) == 0):
                     raise AssertionError('Mixed splats must follow separate transformed mesh parents.')
             for node in splats:
-                files.add(check_splat(node))
+                if name == 'linear.gltf':
+                    linear_file = check_splat(node, 'lin_rec709_display')
+                else:
+                    files.add(check_splat(node, 'srgb_rec709_display'))
             report['cases'][name] = dict(imported=ok, nodes=len(new), splats=len(splats))
         if len(files) != 1:
             raise AssertionError('Equivalent GLB, BIN and data URI inputs did not reuse the same PLY.')
+        srgb_file = next(iter(files))
+        if linear_file is None or linear_file == srgb_file:
+            raise AssertionError('Changing color space must produce a distinct cached PLY.')
+        if linear_file.read_bytes().split(b'end_header\n', 1)[1] != srgb_file.read_bytes().split(b'end_header\n', 1)[1]:
+            raise AssertionError('Changing only color space must preserve all binary vertex rows.')
         scene = str(folder/'roundtrip.max')
         if not rt.saveMaxFile(scene, quiet=True) or not rt.loadMaxFile(scene, quiet=True):
             raise AssertionError('Could not save and reopen the test scene.')
         restored = [n for n in rt.objects if rt.classOf(n) == rt.GaussianSplat]
-        if len(restored) != 4 or {check_splat(n) for n in restored} != files:
+        expected_colors = {srgb_file: 'srgb_rec709_display', linear_file: 'lin_rec709_display'}
+        restored_files = [check_splat(n, expected_colors[Path(str(n.sourceFile)).resolve()]) for n in restored]
+        if restored_files.count(srgb_file) != 4 or restored_files.count(linear_file) != 1:
             raise AssertionError('Gaussian splats did not survive scene reopen.')
-        report.update(restored=len(restored), ply=str(next(iter(files))))
+        report.update(restored=len(restored), ply=str(srgb_file), linear_ply=str(linear_file))
         (folder/'result.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
         return folder, report
     finally:

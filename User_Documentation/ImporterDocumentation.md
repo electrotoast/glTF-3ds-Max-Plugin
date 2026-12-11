@@ -27,6 +27,10 @@ Use **File > Import** to open a glTF or GLB containing the [`KHR_gaussian_splatt
 
 The native object's **Source File** is a generated PLY in the `.gltf-splats` directory beside the glTF. If that directory cannot be written, the importer uses `%LOCALAPPDATA%/Khronos/glTF-3ds-Max-Plugin/Splats`. Identical PLY data shares a SHA-256 filename. Include the PLY dependencies when moving a saved Max scene. To refresh edited glTF splat data, reimport the original file.
 
+For files containing splats, the import dialog shows the glTF scene's up axis (+Y), scene units (meters), and the input color spaces declared by the splat primitives. **Training anti-aliasing** displays **Unknown** because the extension supplies no training flag. These fields describe the input and are read-only.
+
+The generated PLY header records the cache length unit, primitive-local coordinates, the glTF scene up axis, the declared color space, and unknown training anti-aliasing. For example, importing at the default scale into a centimeter scene writes `comment Units: Centimeters` even though glTF uses meters. The importer applies the native loader settings and restores the glTF node transform. Opening this PLY on its own in 3ds Max 2027.3 uses the PLY import dialog's defaults and omits the glTF node transform. Open the glTF or the saved Max scene to reproduce the original placement.
+
 On versions without the native Gaussian Splat object, optional splats use the ordinary point-primitive import path. A file that lists `KHR_gaussian_splatting` in `extensionsRequired` needs a version with the native object.
 
 ### Importer Limitations

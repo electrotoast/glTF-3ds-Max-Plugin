@@ -273,7 +273,22 @@ std::wstring FileHash(const std::filesystem::path &path) {
     return name.str();
 }
 
-std::filesystem::path CachePly(const SplatData &d, float distanceScale, const std::filesystem::path &source) {
+const char *CacheUnitComment(int unitType) {
+    // Use the native Max PLY exporter's spelling for the units it writes.
+    switch (unitType) {
+    case UNITS_INCHES:       return "comment Units: Inches";
+    case UNITS_FEET:         return "comment Units: Feet";
+    case UNITS_CENTIMETERS:  return "comment Units: Centimeters";
+    case UNITS_METERS:       return "comment Units: Meters";
+    case UNITS_MILES:        return "comment KHRglTFImporter.lengthUnit=miles";
+    case UNITS_MILLIMETERS:  return "comment KHRglTFImporter.lengthUnit=millimeters";
+    case UNITS_KILOMETERS:   return "comment KHRglTFImporter.lengthUnit=kilometers";
+    default:                 return "comment KHRglTFImporter.lengthUnit=unknown";
+    }
+}
+
+std::filesystem::path CachePly(const SplatData &d, float distanceScale, int unitType,
+                               const std::filesystem::path &source) {
     GUID guid;
     wchar_t tempName[40]{};
     Require(SUCCEEDED(CoCreateGuid(&guid)) && StringFromGUID2(guid, tempName, 40),
@@ -301,7 +316,14 @@ std::filesystem::path CachePly(const SplatData &d, float distanceScale, const st
     const float logDistanceScale = std::log(distanceScale);
     const size_t total = d.indices.empty() ? d.count : d.indices.size();
     const size_t rest = d.sh.size() - 1;
-    output << "ply\nformat binary_little_endian 1.0\nelement vertex " << total << '\n';
+    // The rows keep primitive-local XYZ; the node hierarchy supplies their scene orientation.
+    output << "ply\nformat binary_little_endian 1.0\n"
+           << CacheUnitComment(unitType) << '\n'
+           << "comment KHRglTFImporter.coordinateSpace=glTF-primitive-local\n"
+           << "comment KHRglTFImporter.gltfSceneUpAxis=+Y\n"
+           << "comment KHRglTFImporter.colorSpace=" << (d.linear ? "lin_rec709_display" : "srgb_rec709_display") << '\n'
+           << "comment KHRglTFImporter.trainingAntialiasing=unknown\n"
+           << "element vertex " << total << '\n';
     for (auto name : {"x", "y", "z", "f_dc_0", "f_dc_1", "f_dc_2"})
         output << "property float " << name << '\n';
     for (size_t i = 0; i < 3 * rest; ++i)
@@ -386,7 +408,7 @@ bool BuildSplat(const cgltf_primitive &prim, const char *extension, float factor
     GetSystemUnitInfo(&unitType, &systemUnit);
     float distanceScale = factor * systemUnit;
     Require(distanceScale > 0 && std::isfinite(distanceScale), "Invalid glTF import scale.");
-    auto path = CachePly(d, distanceScale, source);
+    auto path = CachePly(d, distanceScale, unitType, source);
     Require(loader->SetValueByName(L"preset", 1, 0) && loader->SetValueByName(L"upAxis", 2, 0) &&
                 loader->SetValueByName(L"units", unitType, 0) &&
                 loader->SetValueByName(L"sourceFile", path.c_str(), 0),

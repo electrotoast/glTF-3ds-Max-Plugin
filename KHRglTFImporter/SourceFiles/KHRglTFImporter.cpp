@@ -31,6 +31,9 @@
 #include <shlwapi.h>
 #include <ilayermanager.h>
 #include <ilayer.h>
+#include <json/json.h>
+#include <memory>
+#include <set>
 
 #include <maxscript/util/listener.h>
 
@@ -335,9 +338,74 @@ FPInterfaceDesc* KHRglTFImporter::GetDesc() { return &KHRglTFImpExtentActionsFP;
 //======================================================================
 // Param setting dialog CallBack
 //======================================================================
+namespace {
+std::wstring GetSplatColorSpaces(const cgltf_data& data)
+{
+	std::set<std::wstring> spaces;
+	Json::CharReaderBuilder builder;
+	std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+	for (cgltf_size m = 0; m < data.meshes_count; ++m) {
+		const auto& mesh = data.meshes[m];
+		for (cgltf_size p = 0; p < mesh.primitives_count; ++p) {
+			const auto& primitive = mesh.primitives[p];
+			for (cgltf_size e = 0; e < primitive.extensions_count; ++e) {
+				const auto& extension = primitive.extensions[e];
+				if (strcmp(extension.name, "KHR_gaussian_splatting") != 0) continue;
+				Json::Value metadata;
+				std::string errors;
+				if (!extension.data ||
+				    !reader->parse(extension.data, extension.data + strlen(extension.data), &metadata, &errors) ||
+				    !metadata.isObject()) {
+					spaces.insert(L"Invalid metadata");
+				} else if (!metadata.isMember("colorSpace")) {
+					spaces.insert(L"Unspecified");
+				} else if (!metadata["colorSpace"].isString()) {
+					spaces.insert(L"Invalid color space");
+				} else {
+					const std::string value = metadata["colorSpace"].asString();
+					const std::wstring label = StringToWString(value.c_str());
+					if (value == "srgb_rec709_display" || value == "lin_rec709_display")
+						spaces.insert(label);
+					else
+						spaces.insert(label.empty() ? L"Unsupported (empty)" : label + L" (unsupported)");
+				}
+			}
+		}
+	}
+	std::wstring result;
+	for (const auto& space : spaces) {
+		if (!result.empty()) result += L", ";
+		result += space;
+	}
+	return result;
+}
+
+void ShowSplatMetadata(HWND dialog, const wchar_t* colorSpaces)
+{
+	// The ordinary dialog retains its size. Make space above its footer only
+	// when a primitive in this file actually uses the splat extension.
+	RECT extra = {0, 0, 0, 46};
+	MapDialogRect(dialog, &extra);
+	RECT bounds;
+	GetWindowRect(dialog, &bounds);
+	SetWindowPos(dialog, nullptr, 0, 0, bounds.right - bounds.left, bounds.bottom - bounds.top + extra.bottom,
+	             SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+	for (int id : {IDOK, IDCANCEL, IDC_LICENSE_EDIT}) {
+		HWND control = GetDlgItem(dialog, id);
+		RECT position;
+		GetWindowRect(control, &position);
+		MapWindowPoints(HWND_DESKTOP, dialog, reinterpret_cast<POINT*>(&position), 2);
+		SetWindowPos(control, nullptr, position.left, position.top + extra.bottom, 0, 0,
+		             SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+	}
+	SetDlgItemTextW(dialog, IDC_SPLAT_COLOR, colorSpaces);
+	for (int id : {IDC_SPLAT_GROUP, IDC_SPLAT_COORDINATES, IDC_SPLAT_UNITS,
+	               IDC_SPLAT_COLOR_LABEL, IDC_SPLAT_COLOR, IDC_SPLAT_TRAINING_AA})
+		ShowWindow(GetDlgItem(dialog, id), SW_SHOW);
+}
+} // namespace
 INT_PTR CALLBACK KHRglTFImporterOptionsDlgProc(HWND hWnd,UINT message,WPARAM wParam, LPARAM lParam) {
 
-	static KHRglTFImporter* imp = nullptr;
 	static ISpinnerControl *pSpin1;
 	static ISpinnerControl* pSpin2;
 	static ISpinnerControl* pSpin3;
@@ -348,7 +416,7 @@ INT_PTR CALLBACK KHRglTFImporterOptionsDlgProc(HWND hWnd,UINT message,WPARAM wPa
 	switch(message) {
 	case WM_INITDIALOG:
 		SetWindowText(hWnd, s_TitleString.c_str());
-		imp = (KHRglTFImporter *)lParam;
+		if (lParam) ShowSplatMetadata(hWnd, reinterpret_cast<const wchar_t*>(lParam));
 		pSpin1 = GetISpinner(::GetDlgItem(hWnd, IDC_SPIN_SCALE));
 		pSpin1->SetLimits(0.0f, 1000.0f, TRUE);
 		pSpin1->SetAutoScale(TRUE);
@@ -815,8 +883,23 @@ int glTFImporter_Core::ImportPreProcess(const TCHAR* filename, BOOL suppressProm
 	HH_ColorManagement = MaxSDK::Util::GetPrivateProfileInt(_T("ImpSettings"), _T("ColorManagement"), 0, profle);
 	HH_ApplyScale = MaxSDK::Util::GetPrivateProfileInt(_T("ImpSettings"), _T("ApplyScale"), 1, profle);
 
+	// cgltf owns the GLB bytes after parsing. Keep that single copy until the
+	// import finishes and load external or base64 buffers only after OK.
+	const bool isReference = std::filesystem::path(filename).extension() == _T(".gltfx");
+	cgltf_data* parsed = nullptr;
+	if (!isReference) {
+		setlocale(LC_NUMERIC, "en_US");
+		cgltf_options options{};
+		const auto path = WStringToString(filename, CP_ACP);
+		if (cgltf_parse_file(&options, path.c_str(), &parsed) != cgltf_result_success)
+			return IMPEXP_FAIL;
+	}
+	std::unique_ptr<cgltf_data, decltype(&cgltf_free)> file(parsed, cgltf_free);
+
 	if (!suppressPrompts) {
-		if(DialogBoxParam(hInstance, MAKEINTRESOURCE(IDD_PANEL), GetActiveWindow(), KHRglTFImporterOptionsDlgProc, (LPARAM)this) == 0) {
+		const std::wstring colorSpaces = file ? GetSplatColorSpaces(*file) : L"";
+		const LPARAM summary = colorSpaces.empty() ? 0 : reinterpret_cast<LPARAM>(colorSpaces.c_str());
+		if(DialogBoxParam(hInstance, MAKEINTRESOURCE(IDD_PANEL), GetActiveWindow(), KHRglTFImporterOptionsDlgProc, summary) == 0) {
 			// 0 ... cancel pressed on options dialog
 			return IMPEXP_CANCEL;
 		}
@@ -958,8 +1041,7 @@ int glTFImporter_Core::ImportPreProcess(const TCHAR* filename, BOOL suppressProm
 #endif
 
 
-	std::filesystem::path p(filename);
-	if (p.extension() == _T(".gltfx")) {
+	if (isReference) {
 		gltfx_reference(filename);
 		return IMPEXP_SUCCESS;
 	}
@@ -977,7 +1059,11 @@ int glTFImporter_Core::ImportPreProcess(const TCHAR* filename, BOOL suppressProm
 	ClassDesc* cd = ce->FullCD();
 	m_pPNG_BmpIO = (IBitmapIO_Png*)cd->GetInterface(BMPIO_INTERFACE);
 
-	if (ImportScene(suppressPrompts)) {
+	m_glTF_data = file.get();
+	const BOOL imported = ImportScene(suppressPrompts);
+	m_glTF_data = nullptr;
+	file.reset();
+	if (imported) {
 		if (m_EnableBkColor) {
 			SetEnvironmentMap(s_ImageFileString);
 			//GetCOREInterface()->SetBackGround(m_time, m_BkColor);
@@ -1005,17 +1091,10 @@ int glTFImporter_Core::ImportPreProcess(const TCHAR* filename, BOOL suppressProm
 //======================================================================
 BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 {
-	setlocale(LC_NUMERIC, "en_US");
-
 	ClearListnerWnd();
 
-	UINT CodePage = CP_ACP;
-	cgltf_options options = { cgltf_file_type_invalid };
-	m_glTF_data = NULL;
-	cgltf_result result = cgltf_parse_file(&options, WStringToString(m_fullpath, CodePage).c_str(), &m_glTF_data);
-	if (result != cgltf_result_success) return FALSE;
-
-	result = cgltf_load_buffers(&options, m_glTF_data, WStringToString(m_fullpath, CodePage).c_str());
+	cgltf_options options{};
+	cgltf_result result = cgltf_load_buffers(&options, m_glTF_data, WStringToString(m_fullpath, CP_ACP).c_str());
 	if (result != cgltf_result_success) return FALSE;
 	if(m_glTF_data->scenes_count < m_SceneChannel) return FALSE;
 
@@ -1027,7 +1106,6 @@ BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 			char *ptr = m_glTF_data->extensions_used[i];
 			if ( _stricmp(ptr, "EXT_meshopt_compression") == 0 || _stricmp(ptr, "KHR_meshopt_compression") == 0 ) {
 				if(!suppressPrompts) MessageBox(GetCOREInterface()->GetMAXHWnd(), _T("WARNING: EXT_meshopt_compression is not supported."), _T("File Import Failed"), MB_OK | MB_ICONWARNING);
-				cgltf_free(m_glTF_data);
 				return FALSE;
 			}
 			else if(_stricmp(ptr, "KHR_mesh_quantization")==0)	m_Quantization = TRUE;
@@ -1043,8 +1121,6 @@ BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 	} splatReferences{m_GaussianSplats};
 	std::string splatError;
 	if (!PrepareGaussianSplats(splatError)) {
-		cgltf_free(m_glTF_data);
-		m_glTF_data = nullptr;
 		auto message = _T("KHR_gaussian_splatting: ") + StringToWString(splatError.c_str());
 		mprintf(_T("%s\n"), message.c_str());
 		if (!suppressPrompts)
@@ -1340,8 +1416,6 @@ BOOL glTFImporter_Core::ImportScene(BOOL suppressPrompts)
 	if (HH_Animation && m_MatchAnim && (m_LastTime>0 || m_StartTime != 100000)) {
 		if(m_LastTime > m_StartTime)GetCOREInterface()->SetAnimRange(Interval(m_StartTime, m_LastTime));
 	}
-
-	cgltf_free(m_glTF_data);
 
 	CloseProgreessDlg();
 
